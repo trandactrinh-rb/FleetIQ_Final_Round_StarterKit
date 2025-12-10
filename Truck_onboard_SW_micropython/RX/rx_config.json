@@ -1,0 +1,1 @@
+{"pid_output_filter_alpha": 0.8, "servo_center_correction": -5, "kp": 0.5, "max_speed_mm_s": 150.0, "speed_filter_alpha": 0.8, "max_pwm_out": 90.0, "kd": 0.2, "ki": 0.4, "tx_mac": "EC:DA:3B:BD:24:BC", "send_status_via_espnow": false, "connection_timeout_ms": 500}

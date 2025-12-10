@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Coordinator API</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            color: #333;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 15px;
+            font-size: 0.9em;
+        }
+        header {
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+        h1 {
+            font-size: 2em;
+            color: #000;
+        }
+        h2 {
+            font-size: 1.5em;
+            color: #111;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 8px;
+            margin-top: 30px;
+        }
+        h3 {
+            font-size: 1.1em;
+            color: #222;
+            margin-top: 20px;
+        }
+        p {
+            margin-bottom: 10px;
+        }
+        code {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+            background-color: #f4f4f4;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: 0.85em;
+        }
+        pre {
+            background-color: #f8f8f8;
+            color: #333;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #e0e0e0;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 0.85em;
+        }
+        .endpoint {
+            background-color: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .method {
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 3px;
+            color: #fff;
+            display: inline-block;
+            margin-right: 8px;
+            font-size: 0.9em;
+        }
+        .get { background-color: #3498db; }
+        .post { background-color: #2ecc71; }
+        .url {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+            font-size: 1em;
+        }
+        a {
+            color: #007aff;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Game Coordinator API Documentation</h1>
+        <p>Welcome to the Game Coordinator API. Use the endpoints below to interact with the game state.</p>
+    </header>
+
+    <div class="endpoint">
+        <h2><span class="method get">GET</span> <a href="/packages" target="_blank" class="url">/packages</a></h2>
+        <p>Retrieves the complete list of all packages, including their status, location, and assignment.</p>
+        <h3>Example Response:</h3>
+        <pre><code>
+[
+  {
+    "cost": 8.17,
+    "current_coord": [141, 132],
+    "destination": [141, 132],
+    "id": "PKG1",
+    "pickup": [141, 132],
+    "status": "waiting",
+    "truck_id": 0
+  },
+  ...
+]
+        </code></pre>
+    </div>
+
+    <div class="endpoint">
+        <h2><span class="method get">GET</span> <a href="/trucks" target="_blank" class="url">/trucks</a></h2>
+        <p>Fetches the current real-time locations of all active trucks from the positioning system.</p>
+        <h3>Example Response:</h3>
+        <pre><code>
+{
+  "1": {
+    "position": [120, 180],
+    "timestamp": 1678886400,
+    "truck_id": 1
+  },
+  "2": {
+    "position": [220, 80],
+    "timestamp": 1678886400,
+    "truck_id": 2
+  }
+}
+        </code></pre>
+    </div>
+
+    <div class="endpoint">
+        <h2><span class="method get">GET</span> <a href="/map" target="_blank" class="url">/map</a></h2>
+        <p>Provides the raw GeoJSON data for the city map, which can be used for rendering the game world.</p>
+        <h3>Example Response:</h3>
+        <pre><code>
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [10, 20]
+      },
+      "properties": {}
+    },
+    ...
+  ]
+}
+        </code></pre>
+    </div>
+
+    <div class="endpoint">
+        <h2><span class="method post">POST</span> <span class="url">/pickup</span></h2>
+        <p>Assigns a package to a truck. The truck must be at the package's pickup location.</p>
+        <h3>Request Body:</h3>
+        <pre><code>
+{
+  "package_id": "PKG1",
+  "truck_id": 1,
+  "truck_coord": [141, 132]
+}
+        </code></pre>
+        <h3>Success Response (200 OK):</h3>
+        <pre><code>
+{
+  "success": true,
+  "message": "Package PKG1 picked up by truck 1"
+}
+        </code></pre>
+        <h3>Error Response (400 Bad Request):</h3>
+        <pre><code>
+{
+  "error": "Truck not at pickup location. Distance to pickup: 10.00"
+}
+        </code></pre>
+    </div>
+
+    <div class="endpoint">
+        <h2><span class="method post">POST</span> <span class="url">/deliver</span></h2>
+        <p>Marks a package as delivered. The truck must be at the package's destination.</p>
+        <h3>Request Body:</h3>
+        <pre><code>
+{
+  "package_id": "PKG1",
+  "truck_id": 1,
+  "truck_coord": [200, 50]
+}
+        </code></pre>
+        <h3>Success Response (200 OK):</h3>
+        <pre><code>
+{
+  "success": true,
+  "message": "Package PKG1 delivered by truck 1"
+}
+        </code></pre>
+        <h3>Error Response (400 Bad Request):</h3>
+        <pre><code>
+{
+  "error": "Package not assigned to this truck"
+}
+        </code></pre>
+    </div>
+
+</body>
+</html>

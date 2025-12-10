@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>System Setup and Usage Guide</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.6; }
+        h1, h2, h3 { color: #2c3e50; }
+        pre { background: #f4f4f4; padding: 10px; border-radius: 5px; overflow-x: auto; }
+        code { font-family: Consolas, monospace; color: #e74c3c; }
+        .note { background: #eaf2f8; padding: 10px; border-left: 4px solid #3498db; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>README: System Setup and Usage Guide</h1>
+    <h2>Overview</h2>
+    <p>This guide explains how to start and configure the components of the system, including the Game Coordination Server, Indoor Navigation System, Vehicle Commander, and Player Machine Sample Code.</p>
+
+    <h2>1. Start the Game Coordination Server</h2>
+    <p>Run:</p>
+    <pre><code>Game_Coordination_System.exe</code></pre>
+    <p>You can specify the number of packages to generate for testing using the <code>--numPackages</code> argument.</p>
+    <ul>
+        <li><strong>Default:</strong> 10 packages will be generated.</li>
+        <li><strong>Example:</strong></li>
+    </ul>
+    <pre><code>Game_Coordination_System.exe --numPackages=15</code></pre>
+
+    <h2>2. Start the Indoor Navigation System</h2>
+    <p>Run:</p>
+    <pre><code>Indoor_localization_system.exe</code></pre>
+    <p>There are two input source options:</p>
+    <ul>
+        <li><strong>Screen (simulation)</strong></li>
+        <li><strong>Camera (real truck)</strong></li>
+    </ul>
+    <p>By default, the system uses <strong>Screen</strong> as the input source.</p>
+    <p><strong>Examples:</strong></p>
+    <pre><code>Indoor_localization_system.exe --inputSource=screen
+Indoor_localization_system.exe --inputSource=camera --cameraID=0</code></pre>
+    <div class='note'>
+        <strong>Note:</strong> <code>cameraID</code> depends on your device. Typically:<br>
+        - Built-in webcam: <code>0</code><br>
+        - External webcam: <code>1</code>
+    </div>
+
+    <h2>3. Start Delivery Planner</h2>
+    <p>Navigate to the <code>sample_code</code> directory and run:</p>
+    <pre><code>python delivery_planner.py</code></pre>
+    <p>This sample code calculates the <strong>optimized route</strong> based on the destination and saves it to <code>current_route.json</code>.</p>
+
+    <h2>4. Start Vehicle Autopilot</h2>
+    <p>In the <code>sample_code</code> directory, run:</p>
+    <pre><code>python vehicle_autopilot.py</code></pre>
+    <p>This sample controls the truck to follow the provided route from <code>current_route.json</code>.</p>
+    <p>After starting, the simulation will begin, and the autopilot will take over.</p>
+
+    <h3>Features</h3>
+    <ul>
+        <li><strong>Press P:</strong> Switch between <strong>Local Position</strong> and <strong>Server Position</strong> (Server Position works only if your truck is detected by the Indoor Navigation System. Default: Local Position.)</li>
+        <li><strong>Press T:</strong> Switch between <strong>Real Truck</strong> and <strong>Simulation Truck</strong> (Default: Simulation Truck.)</li>
+        <li><strong>Press C:</strong> Clear the current route (Click on the map to select a route manually, then press <strong>Enter</strong> to confirm.)</li>
+    </ul>
+</body>
+</html>

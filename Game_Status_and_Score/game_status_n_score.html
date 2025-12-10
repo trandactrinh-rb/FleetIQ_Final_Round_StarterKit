@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Coordinator API Test UI</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .card {
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        h1, h2, h3 {
+            color: #333;
+        }
+        .btn {
+            background-color: #4CAF50;
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+            margin: 4px 2px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .btn-blue {
+            background-color: #2196F3;
+        }
+        .btn-red {
+            background-color: #f44336;
+        }
+        input, select {
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            font-weight: bold;
+        }
+        pre {
+            background-color: #f8f8f8;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            overflow-x: auto;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+        .full-width-table {
+            width: 100%;
+            min-width: 800px;
+            border-collapse: collapse;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .package-card {
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+        .status-waiting {
+            color: #ff9800;
+        }
+        .status-being-delivered {
+            color: #2196F3;
+        }
+        .status-delivered {
+            color: #4CAF50;
+        }
+        .coords {
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .mt-2 {
+            margin-top: 10px;
+        }
+        .mt-3 {
+            margin-top: 15px;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .auto-refresh-status {
+            font-size: 12px;
+            color: #666;
+            font-style: italic;
+        }
+        #pauseRefreshForPickup, #pauseRefreshForDeliver {
+            background-color: #FF9800;
+        }
+        #mapAutoRefreshStatus {
+            display: block;
+            margin-top: 5px;
+            font-weight: bold;
+            color: #FF9800;
+        }
+        
+        /* Map visualization styles */
+        .map-container {
+            position: relative;
+            margin: 20px auto;
+            width: 100%;
+            height: 800px; /* Make the map taller since it's full width */
+            background-image: url('city_image_280x260.png'); /*url('test_city_180x180.png');*/
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            border: 1px solid #ccc;
+            overflow: hidden; /* Prevent items from overflowing the container */
+        }
+        .map-item {
+            position: absolute;
+            transform: translate(-50%, -50%);
+        }
+        .package {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: rgba(255, 152, 0, 0.7);
+            border: 2px solid #ff9800;
+            color: white;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            z-index: 5;
+        }
+        .being-delivered {
+            background-color: rgba(33, 150, 243, 0.7);
+            border-color: #2196F3;
+        }
+        .delivered {
+            background-color: rgba(76, 175, 80, 0.7);
+            border-color: #4CAF50;
+        }
+        .truck {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(0, 0, 0, 0.1);
+            border: 2px solid #000;
+            border-radius: 50%;
+            color: rgb(48, 48, 48);
+            text-align: left;
+            line-height: 90px;
+            font-weight: bold;
+            z-index: 10;
+            box-sizing: border-box;
+            /*display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;*/
+        }
+        .legend {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .destination-marker {
+            width: 20px;
+            height: 20px;
+            border: 2px dashed #333;
+            border-radius: 50%;
+            position: absolute;
+            transform: translate(-50%, -50%);
+            z-index: 4;
+            background-color: rgba(255, 255, 255, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        .destination-line {
+            position: absolute;
+            height: 2px;
+            background-color: rgba(0, 0, 0, 0.3);
+            transform-origin: 0 0;
+            z-index: 3;
+        }
+        .destination-line.being-delivered {
+            background-color: rgba(33, 150, 243, 0.5); /* Blue for being delivered */
+            height: 3px;
+        }
+        .destination-line.waiting {
+            background-color: rgba(255, 152, 0, 0.5); /* Orange for waiting */
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-right: 20px;
+        }
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        .waiting-color {
+            background-color: rgba(255, 152, 0, 0.7);
+            border: 2px solid #ff9800;
+        }
+        .being-delivered-color {
+            background-color: rgba(33, 150, 243, 0.7);
+            border: 2px solid #2196F3;
+        }
+        .delivered-color {
+            background-color: rgba(76, 175, 80, 0.7);
+            border: 2px solid #4CAF50;
+        }
+        .truck-color {
+            background-color: rgba(192, 192, 192, 0.7);
+            border: 2px solid #b1b1b1;
+        }
+        
+        /* For map view section */
+        .packages-map-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .packages-section {
+            flex: 1;
+            min-width: 300px;
+        }
+        .map-section {
+            flex: 1;
+            min-width: 300px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Game Coordinator API Test UI</h1>
+        
+        <div class="grid">
+            <div class="full-width">
+                <div class="card">
+                    <h2>Map Visualization</h2>
+                    <div>
+                        <button id="refreshMap" class="btn btn-blue">Refresh Map</button>
+                        <button id="toggleMapAutoRefresh" class="btn btn-blue">Start Auto-Refresh</button>
+                        <span class="auto-refresh-status" id="mapAutoRefreshStatus"></span>
+                    </div>
+                    <div class="map-container" id="mapContainer">
+                        <!-- Map items will be added here dynamically -->
+                    </div>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color waiting-color"></div>
+                            <span>Waiting Package</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color being-delivered-color"></div>
+                            <span>Being Delivered</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color delivered-color"></div>
+                            <span>Delivered</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color truck-color"></div>
+                            <span>Truck</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="border: 2px dashed #333; background: transparent;"></div>
+                            <span>Package Destination</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="height: 3px; background-color: rgba(255, 152, 0, 0.5);"></div>
+                            <span>Waiting Route</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="height: 3px; background-color: rgba(33, 150, 243, 0.5);"></div>
+                            <span>Delivery Route</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="full-width">
+                <div class="card">
+                    <h2>Get Packages</h2>
+                    <div class="button-group">
+                        <button id="getPackages" class="btn btn-blue">Refresh Now</button>
+                        <button id="toggleAutoRefresh" class="btn btn-blue">Start Auto-Refresh</button>
+                    </div>
+                    <div id="packagesResult" class="result">
+                        <h3>Packages:</h3>
+                        <div class="table-responsive">
+                            <table id="packagesTable" class="full-width-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Status</th>
+                                        <th>Cost</th>
+                                        <th>Truck</th>
+                                        <th>Pickup</th>
+                                        <th>Current</th>
+                                        <th>Destination</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="packagesTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div>
+                    <div class="card">
+                        <h2>Pickup Package</h2>
+                        <div class="form-group">
+                            <label for="pickupPackageId">Package ID:</label>
+                            <select id="pickupPackageId"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="pickupTruckId">Truck ID:</label>
+                            <select id="pickupTruckId">
+                                <option value="1">TRUCK1</option>
+                                <option value="2">TRUCK2</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="pickupTruckCoordX">Truck Coordinate X:</label>
+                            <input type="number" id="pickupTruckCoordX" step="0.000001">
+                        </div>
+                        <div class="form-group">
+                            <label for="pickupTruckCoordY">Truck Coordinate Y:</label>
+                            <input type="number" id="pickupTruckCoordY" step="0.000001">
+                        </div>
+                        <div class="button-group">
+                            <button id="pickupPackage" class="btn">Pickup Package</button>
+                            <button id="pauseRefreshForPickup" class="btn btn-blue">Pause Auto-Refresh (5s)</button>
+                        </div>
+                        <div id="pickupResult" class="result">
+                            <h3>Result:</h3>
+                            <pre id="pickupResponse"></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="card">
+                        <h2>Deliver Package</h2>
+                        <div class="form-group">
+                            <label for="deliverPackageId">Package ID:</label>
+                            <select id="deliverPackageId"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="deliverTruckId">Truck ID:</label>
+                            <select id="deliverTruckId">
+                                <option value="1">TRUCK1</option>
+                                <option value="2">TRUCK2</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="deliverTruckCoordX">Truck Coordinate X:</label>
+                            <input type="number" id="deliverTruckCoordX" step="0.000001">
+                        </div>
+                        <div class="form-group">
+                            <label for="deliverTruckCoordY">Truck Coordinate Y:</label>
+                            <input type="number" id="deliverTruckCoordY" step="0.000001">
+                        </div>
+                        <div class="button-group">
+                            <button id="deliverPackage" class="btn">Deliver Package</button>
+                            <button id="pauseRefreshForDeliver" class="btn btn-blue">Pause Auto-Refresh (5s)</button>
+                        </div>
+                        <div id="deliverResult" class="result">
+                            <h3>Result:</h3>
+                            <pre id="deliverResponse"></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="card">
+                        <h2>Truck Locations</h2>
+                        <button id="getTrucks" class="btn btn-blue">Update Truck Locations</button>
+                        <div class="auto-refresh-status mt-2" id="autoRefreshStatus"></div>
+                        <div id="truckLocations" class="mt-2">
+                            <table id="truckTable">
+                                <thead>
+                                    <tr>
+                                        <th>Truck</th>
+                                        <th>Position</th>
+                                        <th>Last Updated</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="truckTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API endpoints
+        const API_BASE_URL = 'http://localhost:5000';
+        const PACKAGES_ENDPOINT = `${API_BASE_URL}/packages`;
+        const PICKUP_ENDPOINT = `${API_BASE_URL}/pickup`;
+        const DELIVER_ENDPOINT = `${API_BASE_URL}/deliver`;
+        const TRUCKS_ENDPOINT = `${API_BASE_URL}/trucks`;
+        
+        // Global packages data
+        let packagesData = [];
+        // Auto-refresh interval ID
+        let autoRefreshIntervalId = null;
+        let mapAutoRefreshIntervalId = null;
+        
+        // Map dimensions in mm (real world)
+        const MAP_WIDTH_MM = 2800;
+        const MAP_HEIGHT_MM = 2600;
+        //const MAP_WIDTH_MM = 1800;
+        //const MAP_HEIGHT_MM = 1800;
+        
+        // Calculate map dimensions based on the container size
+        function calculateMapDimensions() {
+            const container = document.getElementById('mapContainer');
+            if (!container) return { width: 800, height: 567 };
+            
+            const containerRect = container.getBoundingClientRect();
+            const containerWidth = containerRect.width;
+            const containerHeight = containerRect.height;
+            
+            // Calculate the actual map dimensions maintaining aspect ratio
+            // When using background-size: contain, the image will fit inside the container
+            // while maintaining its aspect ratio
+            let mapWidth, mapHeight;
+            
+            if (containerWidth / containerHeight > MAP_WIDTH_MM / MAP_HEIGHT_MM) {
+                // Container is wider than the map's aspect ratio, so height is the limiting factor
+                mapHeight = containerHeight;
+                mapWidth = mapHeight * (MAP_WIDTH_MM / MAP_HEIGHT_MM);
+            } else {
+                // Container is taller than the map's aspect ratio, so width is the limiting factor
+                mapWidth = containerWidth;
+                mapHeight = mapWidth * (MAP_HEIGHT_MM / MAP_WIDTH_MM);
+            }
+            
+            // Calculate offset to center the map in the container
+            const offsetX = (containerWidth - mapWidth) / 2;
+            const offsetY = (containerHeight - mapHeight) / 2;
+            
+            return { 
+                width: mapWidth, 
+                height: mapHeight, 
+                offsetX: offsetX, 
+                offsetY: offsetY 
+            };
+        }
+        
+        // Convert mm coordinates to pixels for the map display
+        function mmToPixels(mmX, mmY, offsetX = 12.5, offsetY = 12.5) {
+            // Apply offset to coordinates
+            const adjustedMmX = mmX + offsetX;
+            const adjustedMmY = mmY + offsetY;
+            
+            const mapDimensions = calculateMapDimensions();
+            
+            // Convert mm to relative position (0-1) within the map
+            const relativeX = adjustedMmX / MAP_WIDTH_MM;
+            const relativeY = adjustedMmY / MAP_HEIGHT_MM;
+            
+            // Convert to actual pixels, including the offset for centering
+            const pixelX = mapDimensions.offsetX + (relativeX * mapDimensions.width);
+            const pixelY = mapDimensions.offsetY + (relativeY * mapDimensions.height);
+            
+            return { x: pixelX, y: pixelY };
+        }
+        
+        // Utility functions
+        function getStatusClass(status) {
+            switch(status) {
+                case 'waiting': return 'status-waiting';
+                case 'being delivered': return 'status-being-delivered';
+                case 'delivered': return 'status-delivered';
+                default: return '';
+            }
+        }
+        
+        function formatCoord(coord) {
+            if (Array.isArray(coord) && coord.length >= 2) {
+                return `[${coord[0].toFixed(6)}, ${coord[1].toFixed(6)}]`;
+            }
+            return 'Unknown';
+        }
+        
+        // Variable to track if auto-refresh was active before pickup/deliver
+        let wasAutoRefreshActive = false;
+        
+        // API functions
+        async function fetchPackages() {
+            try {
+                const response = await fetch(PACKAGES_ENDPOINT);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                packagesData = data;
+                updatePackageDisplay(data);
+                updatePackageDropdowns(data);
+                return data;
+            } catch (error) {
+                console.error('Error fetching packages:', error);
+                alert('Error fetching packages: ' + error.message);
+            }
+        }
+        
+        async function pickupPackage(packageId, truckId, truckCoord) {
+            try {
+                // Check if auto-refresh was active and pause it temporarily
+                wasAutoRefreshActive = !!mapAutoRefreshIntervalId;
+                if (wasAutoRefreshActive) {
+                    stopMapAutoRefresh();
+                }
+                
+                const response = await fetch(PICKUP_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        package_id: packageId,
+                        truck_id: parseInt(truckId),
+                        truck_coord: truckCoord
+                    })
+                });
+                
+                const data = await response.json();
+                document.getElementById('pickupResponse').textContent = JSON.stringify(data, null, 2);
+                
+                // Refresh packages after pickup
+                await fetchPackages();
+                // Update map
+                updateMap();
+                
+                // Restart auto-refresh if it was active before
+                if (wasAutoRefreshActive) {
+                    // Delay restart slightly to allow user to see the result
+                    setTimeout(() => startMapAutoRefresh(), 2000);
+                }
+                
+                return data;
+            } catch (error) {
+                console.error('Error picking up package:', error);
+                document.getElementById('pickupResponse').textContent = 'Error: ' + error.message;
+                
+                // Restart auto-refresh if it was active before, even if there was an error
+                if (wasAutoRefreshActive) {
+                    setTimeout(() => startMapAutoRefresh(), 2000);
+                }
+            }
+        }
+        
+        async function deliverPackage(packageId, truckId, truckCoord) {
+            try {
+                // Check if auto-refresh was active and pause it temporarily
+                wasAutoRefreshActive = !!mapAutoRefreshIntervalId;
+                if (wasAutoRefreshActive) {
+                    stopMapAutoRefresh();
+                }
+                
+                const response = await fetch(DELIVER_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        package_id: packageId,
+                        truck_id: parseInt(truckId),
+                        truck_coord: truckCoord
+                    })
+                });
+                
+                const data = await response.json();
+                document.getElementById('deliverResponse').textContent = JSON.stringify(data, null, 2);
+                
+                // Refresh packages after delivery
+                await fetchPackages();
+                // Update map
+                updateMap();
+                
+                // Restart auto-refresh if it was active before
+                if (wasAutoRefreshActive) {
+                    // Delay restart slightly to allow user to see the result
+                    setTimeout(() => startMapAutoRefresh(), 2000);
+                }
+                
+                return data;
+            } catch (error) {
+                console.error('Error delivering package:', error);
+                document.getElementById('deliverResponse').textContent = 'Error: ' + error.message;
+                
+                // Restart auto-refresh if it was active before, even if there was an error
+                if (wasAutoRefreshActive) {
+                    setTimeout(() => startMapAutoRefresh(), 2000);
+                }
+            }
+        }
+        
+        // Fetch truck locations
+        async function fetchTrucks() {
+            try {
+                const response = await fetch(TRUCKS_ENDPOINT);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                updateTruckDisplay(data);
+                return data;
+            } catch (error) {
+                console.error('Error fetching truck locations:', error);
+                alert('Error fetching truck locations: ' + error.message);
+            }
+        }
+        
+        // Display truck locations
+        function updateTruckDisplay(trucks) {
+            const tableBody = document.getElementById('truckTableBody');
+            tableBody.innerHTML = '';
+            
+            if (Object.keys(trucks).length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = '<td colspan="3">No truck data available</td>';
+                tableBody.appendChild(row);
+                return;
+            }
+            
+            for (const [truckId, truckInfo] of Object.entries(trucks)) {
+                const row = document.createElement('tr');
+                const date = new Date(truckInfo.timestamp * 1000);
+                row.innerHTML = `
+                    <td>TRUCK${truckInfo.truck_id}</td>
+                    <td class="coords">${formatCoord(truckInfo.position)}</td>
+                    <td>${date.toLocaleTimeString()}</td>
+                `;
+                tableBody.appendChild(row);
+            }
+        }
+        
+        // UI update functions
+        function updatePackageDisplay(packages) {
+            const tableBody = document.getElementById('packagesTableBody');
+            tableBody.innerHTML = '';
+            
+            packages.forEach(pkg => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${pkg.id}</td>
+                    <td class="${getStatusClass(pkg.status)}">${pkg.status}</td>
+                    <td>$${pkg.cost}</td>
+                    <td>${pkg.truck_id || 'Unassigned'}</td>
+                    <td class="coords">${formatCoord(pkg.pickup)}</td>
+                    <td class="coords">${formatCoord(pkg.current_coord)}</td>
+                    <td class="coords">${formatCoord(pkg.destination)}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        function updatePackageDropdowns(packages) {
+            const pickupSelect = document.getElementById('pickupPackageId');
+            const deliverSelect = document.getElementById('deliverPackageId');
+            
+            // Store current selections before clearing
+            const currentPickupValue = pickupSelect.value;
+            const currentDeliverValue = deliverSelect.value;
+            
+            // Clear existing options
+            pickupSelect.innerHTML = '';
+            deliverSelect.innerHTML = '';
+            
+            // Add options for pickup (only unassigned packages)
+            const unassignedPackages = packages.filter(pkg => pkg.truck_id === 0);
+            unassignedPackages.forEach(pkg => {
+                const option = document.createElement('option');
+                option.value = pkg.id;
+                option.textContent = `${pkg.id} - ${formatCoord(pkg.pickup)}`;
+                pickupSelect.appendChild(option);
+                
+                // Also add pickup coordinates to inputs when selected
+                option.dataset.coordX = pkg.pickup[0];
+                option.dataset.coordY = pkg.pickup[1];
+            });
+            
+            // Add options for delivery (only assigned packages)
+            const assignedPackages = packages.filter(pkg => pkg.truck_id !== 0 && pkg.status !== 'delivered');
+            assignedPackages.forEach(pkg => {
+                const option = document.createElement('option');
+                option.value = pkg.id;
+                option.textContent = `${pkg.id} - ${formatCoord(pkg.destination)}`;
+                deliverSelect.appendChild(option);
+                
+                // Also add destination coordinates to inputs when selected
+                option.dataset.coordX = pkg.destination[0];
+                option.dataset.coordY = pkg.destination[1];
+                option.dataset.truckId = pkg.truck_id;
+            });
+            
+            // Restore previous selections if they still exist
+            if (currentPickupValue && pickupSelect.querySelector(`option[value="${currentPickupValue}"]`)) {
+                pickupSelect.value = currentPickupValue;
+                
+                // Also restore coordinate values if the option still exists
+                const selectedOption = pickupSelect.querySelector(`option[value="${currentPickupValue}"]`);
+                if (selectedOption) {
+                    document.getElementById('pickupTruckCoordX').value = selectedOption.dataset.coordX;
+                    document.getElementById('pickupTruckCoordY').value = selectedOption.dataset.coordY;
+                }
+            }
+            
+            if (currentDeliverValue && deliverSelect.querySelector(`option[value="${currentDeliverValue}"]`)) {
+                deliverSelect.value = currentDeliverValue;
+                
+                // Also restore coordinate and truck ID values if the option still exists
+                const selectedOption = deliverSelect.querySelector(`option[value="${currentDeliverValue}"]`);
+                if (selectedOption) {
+                    document.getElementById('deliverTruckCoordX').value = selectedOption.dataset.coordX;
+                    document.getElementById('deliverTruckCoordY').value = selectedOption.dataset.coordY;
+                    document.getElementById('deliverTruckId').value = selectedOption.dataset.truckId;
+                }
+            }
+        }
+        
+        // Auto-refresh functions
+        function startAutoRefresh() {
+            if (autoRefreshIntervalId) {
+                // Already running
+                return;
+            }
+            
+            // Refresh packages every 1 seconds
+            autoRefreshIntervalId = setInterval(() => {
+                fetchPackages();
+                fetchTrucks();
+                updateRefreshStatus();
+            }, 1000);
+            
+            // Update button text
+            document.getElementById('toggleAutoRefresh').textContent = 'Stop Auto-Refresh';
+            document.getElementById('toggleAutoRefresh').classList.add('btn-red');
+            document.getElementById('toggleAutoRefresh').classList.remove('btn-blue');
+            
+            // Update status text
+            updateRefreshStatus();
+        }
+        
+        function stopAutoRefresh() {
+            if (autoRefreshIntervalId) {
+                clearInterval(autoRefreshIntervalId);
+                autoRefreshIntervalId = null;
+                
+                // Update button text
+                document.getElementById('toggleAutoRefresh').textContent = 'Start Auto-Refresh';
+                document.getElementById('toggleAutoRefresh').classList.add('btn-blue');
+                document.getElementById('toggleAutoRefresh').classList.remove('btn-red');
+                
+                // Clear status text
+                document.getElementById('autoRefreshStatus').textContent = '';
+            }
+        }
+        
+        function toggleAutoRefresh() {
+            if (autoRefreshIntervalId) {
+                stopAutoRefresh();
+            } else {
+                startAutoRefresh();
+            }
+        }
+        
+        function updateRefreshStatus() {
+            // Show last refresh time
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            document.getElementById('autoRefreshStatus').textContent = `Auto-refreshing... Last update: ${timeString}`;
+        }
+        
+        // Map functions
+        async function updateMap() {
+            try {
+                // Fetch both data concurrently to reduce delay between them
+                const [packages, trucks] = await Promise.all([
+                    fetchPackages(),
+                    fetchTrucks()
+                ]);
+                
+                if (!packages || !trucks) return;
+                
+                // Clear the map
+                const mapContainer = document.getElementById('mapContainer');
+                mapContainer.innerHTML = '';
+                
+                // Add trucks to the map first (so packages appear above them)
+                for (const [truckId, truckInfo] of Object.entries(trucks)) {
+                    const truckElement = document.createElement('div');
+                    truckElement.className = 'map-item truck';
+                    truckElement.textContent = `T${truckInfo.truck_id}`;
+                    
+                    // Position based on current coordinates
+                    const coords = mmToPixels(truckInfo.position[0], truckInfo.position[1]);
+                    truckElement.style.left = `${coords.x}px`;
+                    truckElement.style.top = `${coords.y}px`;
+                    
+                    // Add tooltip with truck info
+                    const date = new Date(truckInfo.timestamp * 1000);
+                    truckElement.title = `Truck ${truckInfo.truck_id}
+Position: [${truckInfo.position.join(', ')}]
+Last Updated: ${date.toLocaleString()}`;
+                    
+                    mapContainer.appendChild(truckElement);
+                    
+                    // For packages being delivered by this truck, update their positions
+                    // to match the truck position exactly on the client side
+                    packages.forEach(pkg => {
+                        if (pkg.truck_id === truckInfo.truck_id && pkg.status === 'being delivered') {
+                            pkg.current_coord = truckInfo.position;
+                        }
+                    });
+                }
+                
+                // Add packages to the map
+                packages.forEach((pkg, index) => {
+                    const packageElement = document.createElement('div');
+                    packageElement.className = 'map-item package';
+                    
+                    // Add appropriate status class
+                    if (pkg.status === 'being delivered') {
+                        packageElement.classList.add('being-delivered');
+                    } else if (pkg.status === 'delivered') {
+                        packageElement.classList.add('delivered');
+                    }
+                    
+                    // Get package number from ID (assuming format like PKG1, PKG2, etc.)
+                    const packageNumber = pkg.id.replace('PKG', '');
+                    packageElement.textContent = packageNumber;
+                    
+                    // Position based on current coordinates
+                    const currentCoords = mmToPixels(pkg.current_coord[0], pkg.current_coord[1], offsetX=0, offsetY=0);
+                    packageElement.style.left = `${currentCoords.x}px`;
+                    packageElement.style.top = `${currentCoords.y}px`;
+                    
+                    // Add tooltip with package info
+                    packageElement.title = `Package ${pkg.id}
+                        Status: ${pkg.status}
+                        Truck: ${pkg.truck_id || 'Unassigned'}
+                        Cost: $${pkg.cost}
+                        Pickup: [${pkg.pickup.join(', ')}]
+                        Current: [${pkg.current_coord.join(', ')}]
+                        Destination: [${pkg.destination.join(', ')}]`;
+                    
+                    mapContainer.appendChild(packageElement);
+                    
+                    // Add destination marker if package is not delivered yet
+                    if (pkg.status !== 'delivered') {
+                        // Create destination marker
+                        const destCoords = mmToPixels(pkg.destination[0], pkg.destination[1], offsetX=0, offsetY=0);
+                        const destMarker = document.createElement('div');
+                        destMarker.className = 'destination-marker';
+                        destMarker.style.left = `${destCoords.x}px`;
+                        destMarker.style.top = `${destCoords.y}px`;
+                        destMarker.textContent = packageNumber; // Add package number directly inside the marker
+                        
+                        // Add color indication based on package status
+                        if (pkg.status === 'being delivered') {
+                            destMarker.style.borderColor = '#2196F3'; // Blue for being delivered
+                        } else {
+                            destMarker.style.borderColor = '#ff9800'; // Orange for waiting
+                        }
+                        
+                        destMarker.title = `Destination for Package ${pkg.id}\nCoordinates: [${pkg.destination.join(', ')}]`;
+                        mapContainer.appendChild(destMarker);
+                        
+                        // Draw line from current location to destination
+                        const line = document.createElement('div');
+                        line.className = 'destination-line';
+                        
+                        // Add status-specific class to line
+                        if (pkg.status === 'being delivered') {
+                            line.classList.add('being-delivered');
+                        } else {
+                            line.classList.add('waiting');
+                        }
+                        
+                        // Calculate distance and angle between points
+                        const dx = destCoords.x - currentCoords.x;
+                        const dy = destCoords.y - currentCoords.y;
+                        const length = Math.sqrt(dx * dx + dy * dy);
+                        const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                        
+                        // Position and rotate line
+                        line.style.width = `${length}px`;
+                        line.style.left = `${currentCoords.x}px`;
+                        line.style.top = `${currentCoords.y}px`;
+                        line.style.transform = `rotate(${angle}deg)`;
+                        
+                        // Add tooltip to line
+                        line.title = `Route to destination for Package ${pkg.id}`;
+                        
+                        mapContainer.appendChild(line);
+                    }
+                });
+                
+                // Update refresh status if auto-refresh is on
+                if (mapAutoRefreshIntervalId) {
+                    updateMapRefreshStatus();
+                }
+            } catch (error) {
+                console.error("Error updating map:", error);
+            }
+        }
+        
+        // Map auto-refresh functions
+        function startMapAutoRefresh() {
+            if (mapAutoRefreshIntervalId) {
+                // Already running
+                return;
+            }
+            
+            // Refresh map every 500ms for smoother updates but less load
+            mapAutoRefreshIntervalId = setInterval(updateMap, 500);
+            
+            // Update button text
+            document.getElementById('toggleMapAutoRefresh').textContent = 'Stop Auto-Refresh';
+            document.getElementById('toggleMapAutoRefresh').classList.add('btn-red');
+            document.getElementById('toggleMapAutoRefresh').classList.remove('btn-blue');
+            
+            // Update status text
+            updateMapRefreshStatus();
+        }
+        
+        function stopMapAutoRefresh() {
+            if (mapAutoRefreshIntervalId) {
+                clearInterval(mapAutoRefreshIntervalId);
+                mapAutoRefreshIntervalId = null;
+                
+                // Update button text
+                document.getElementById('toggleMapAutoRefresh').textContent = 'Start Auto-Refresh';
+                document.getElementById('toggleMapAutoRefresh').classList.add('btn-blue');
+                document.getElementById('toggleMapAutoRefresh').classList.remove('btn-red');
+                
+                // Clear status text
+                document.getElementById('mapAutoRefreshStatus').textContent = '';
+            }
+        }
+        
+        function toggleMapAutoRefresh() {
+            if (mapAutoRefreshIntervalId) {
+                stopMapAutoRefresh();
+            } else {
+                startMapAutoRefresh();
+            }
+        }
+        
+        function updateMapRefreshStatus() {
+            // Show last refresh time
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            document.getElementById('mapAutoRefreshStatus').textContent = `Auto-refreshing... Last update: ${timeString}`;
+        }
+        
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initial fetch of packages
+            fetchPackages();
+            
+            // Initial fetch of truck locations
+            fetchTrucks();
+            
+            // Initial map update
+            updateMap();
+            
+            // Handle window resize to reposition map elements
+            window.addEventListener('resize', () => {
+                if (document.getElementById('mapContainer').offsetParent !== null) {
+                    // Only update if map is visible
+                    updateMap();
+                }
+            });
+            
+            // Get packages button
+            document.getElementById('getPackages').addEventListener('click', fetchPackages);
+            
+            // Toggle auto-refresh button
+            document.getElementById('toggleAutoRefresh').addEventListener('click', toggleAutoRefresh);
+            
+            // Get truck locations button
+            document.getElementById('getTrucks').addEventListener('click', fetchTrucks);
+            
+            // Refresh map button
+            document.getElementById('refreshMap').addEventListener('click', updateMap);
+            
+            // Toggle map auto-refresh button
+            document.getElementById('toggleMapAutoRefresh').addEventListener('click', toggleMapAutoRefresh);
+            
+            // Function to temporarily pause auto-refresh
+            function pauseAutoRefreshTemporarily(seconds = 5) {
+                const wasActive = !!mapAutoRefreshIntervalId;
+                if (wasActive) {
+                    stopMapAutoRefresh();
+                    
+                    // Show a countdown in the map status area
+                    const statusElement = document.getElementById('mapAutoRefreshStatus');
+                    let remainingTime = seconds;
+                    
+                    statusElement.textContent = `Auto-refresh paused for ${remainingTime} seconds`;
+                    
+                    // Create countdown
+                    const countdownInterval = setInterval(() => {
+                        remainingTime--;
+                        if (remainingTime <= 0) {
+                            clearInterval(countdownInterval);
+                            startMapAutoRefresh();
+                            statusElement.textContent = '';
+                        } else {
+                            statusElement.textContent = `Auto-refresh paused for ${remainingTime} seconds`;
+                        }
+                    }, 1000);
+                    
+                    return true;
+                }
+                return false;
+            }
+            
+            // Pickup package button
+            document.getElementById('pickupPackage').addEventListener('click', () => {
+                const packageId = document.getElementById('pickupPackageId').value;
+                const truckId = document.getElementById('pickupTruckId').value;
+                const coordX = parseFloat(document.getElementById('pickupTruckCoordX').value);
+                const coordY = parseFloat(document.getElementById('pickupTruckCoordY').value);
+                
+                if (!packageId) {
+                    alert('Please select a package to pickup');
+                    return;
+                }
+                
+                if (isNaN(coordX) || isNaN(coordY)) {
+                    alert('Please enter valid coordinates');
+                    return;
+                }
+                
+                pickupPackage(packageId, truckId, [coordX, coordY]);
+            });
+            
+            // Pause button for pickup
+            document.getElementById('pauseRefreshForPickup').addEventListener('click', () => {
+                pauseAutoRefreshTemporarily(5);
+            });
+            
+            // Deliver package button
+            document.getElementById('deliverPackage').addEventListener('click', () => {
+                const packageId = document.getElementById('deliverPackageId').value;
+                const truckId = document.getElementById('deliverTruckId').value;
+                const coordX = parseFloat(document.getElementById('deliverTruckCoordX').value);
+                const coordY = parseFloat(document.getElementById('deliverTruckCoordY').value);
+                
+                if (!packageId) {
+                    alert('Please select a package to deliver');
+                    return;
+                }
+                
+                if (isNaN(coordX) || isNaN(coordY)) {
+                    alert('Please enter valid coordinates');
+                    return;
+                }
+                
+                deliverPackage(packageId, truckId, [coordX, coordY]);
+            });
+            
+            // Pause button for deliver
+            document.getElementById('pauseRefreshForDeliver').addEventListener('click', () => {
+                pauseAutoRefreshTemporarily(5);
+            });
+            
+            // Get truck locations button
+            document.getElementById('getTrucks').addEventListener('click', fetchTrucks);
+            
+            // Auto-fill coordinates when package is selected for pickup
+            document.getElementById('pickupPackageId').addEventListener('change', (e) => {
+                const selectedOption = e.target.options[e.target.selectedIndex];
+                if (selectedOption) {
+                    document.getElementById('pickupTruckCoordX').value = selectedOption.dataset.coordX;
+                    document.getElementById('pickupTruckCoordY').value = selectedOption.dataset.coordY;
+                }
+            });
+            
+            // Auto-fill coordinates and truck ID when package is selected for delivery
+            document.getElementById('deliverPackageId').addEventListener('change', (e) => {
+                const selectedOption = e.target.options[e.target.selectedIndex];
+                if (selectedOption) {
+                    document.getElementById('deliverTruckCoordX').value = selectedOption.dataset.coordX;
+                    document.getElementById('deliverTruckCoordY').value = selectedOption.dataset.coordY;
+                    document.getElementById('deliverTruckId').value = selectedOption.dataset.truckId;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
